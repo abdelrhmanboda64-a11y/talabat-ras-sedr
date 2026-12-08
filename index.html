@@ -69,7 +69,7 @@ header .pill{padding:6px 10px}
 <body>
 <header>
 <button class="lg" onclick="go('home')" aria-label="الرئيسية">🛵</button>
-<button class="logo ln" onclick="go('home')">طلبات رأس سدر<small>من ٣ م لـ ٢ ص</small></button>
+<button class="logo ln" onclick="go('home')">طلبات رأس سدر<small>من ١٢ الضهر لـ ٣ الفجر</small></button>
 <input class="hs" id="s" type="search" placeholder="عايز تطلب إيه..." aria-label="بحث">
 <button class="pill" id="th" aria-label="الوضع الليلي">🌓</button>
 <button class="cb" id="cb" aria-label="السلة"></button>
@@ -77,7 +77,7 @@ header .pill{padding:6px 10px}
 <main id="app"></main>
 <div class="scrim" id="sc"></div>
 <aside class="dr" id="dr" aria-label="السلة"></aside>
-<footer class="foot"><b>طلبات رأس سدر</b><br>توصيل الطلبات والوجبات لحد باب بيتك في رأس سدر<br>مفتوح من ٣ م لـ ٢ ص</footer>
+<footer class="foot"><b>طلبات رأس سدر</b><br>توصيل الطلبات والوجبات لحد باب بيتك في رأس سدر<br>مفتوح من ١٢ الضهر لـ ٣ الفجر</footer>
 <script>
 const FEE=20,ADD=5,MADD=0;
 // items: [قسم, اسم, سعر | [[اختيار, سعر],...]]
@@ -271,9 +271,9 @@ const R=[
   ...np('اللحوم والدواجن الطازجة','فراخ،لحمة مفرومة،كبدة،سجق،بسطرمة'),
   ...np('المنظفات والعناية','صابون،شامبو،معجون أسنان،فرشاة أسنان،منظف أطباق،مسحوق غسيل،منظف أرضيات،كلور،مناديل،ورق تواليت،أكياس قمامة،إسفنج،مزيل عرق،فوط صحية،حفاضات أطفال،قطن')]}
 ];
-let view='home',rid=null,q='',cart={rid:null,l:{}},sel={},f={n:'',p:'',a:'',d:'home'};
-const isOpen=()=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Africa/Cairo'}).format(new Date());return h>=15||h<2};
-const st=()=>(isOpen()?'<span class="ok">● مفتوح</span>':'<span class="m">● مغلق دلوقتي</span>')+' <span class="m">· من ٣ م لـ ٢ ص</span>';
+let view='home',rid=null,q='',cart={rid:null,l:{}},sel={},f={n:'',p:'',a:'',d:'home',o:''};
+const isOpen=()=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Africa/Cairo'}).format(new Date());return h>=12||h<3};
+const st=()=>(isOpen()?'<span class="ok">● مفتوح</span>':'<span class="m">● مغلق دلوقتي</span>')+' <span class="m">· من ١٢ الضهر لـ ٣ الفجر</span>';
 function mkCard(){const m=R.find(x=>x.mk);return m.items.length?`<button class="big on" onclick="go('menu',100)"><div class="e">🛒</div><h3>ماركت</h3><p>تسوّق مقاضي البيت والمزيد</p></button>`:`<div class="big" style="opacity:.6"><div class="e">🛒</div><h3>ماركت</h3><p>قريبًا: مقاضي البيت والمزيد</p></div>`}
 const $=s=>document.querySelector(s),num=n=>Number(n).toLocaleString('ar-EG'),egp=n=>num(n)+' جنيه';
 const rest=()=>R.find(r=>r.id===cart.rid);
@@ -295,15 +295,16 @@ function cdraw(){const d=$('#dr');let h=`<div class="row"><h2 style="margin:0">�
  h+=`<div class="tot"><div class="row"><span>المجموع</span><span>${egp(sub())}</span></div>${Object.values(cart.l).some(l=>l.p==null)?'<p class="m">فيه أصناف سعرها هيتأكد معاك في المكالمة، والمجموع ده للأصناف المسعّرة بس.</p>':''}<div class="row"><span>رسوم التوصيل</span><span class="m">تُدفع عند الوصول</span></div></div>
  <input class="f" id="fn" placeholder="الاسم بالكامل" value="${f.n}" autocomplete="name"><input class="f" id="fp" type="tel" placeholder="رقم الموبايل" value="${f.p}" autocomplete="tel"><input class="f" id="fa" placeholder="${f.d==='uni'?'الجامعة: الكلية / المبنى':'العنوان: الحي، الشارع، علامة مميزة'}" value="${f.a}">
  <div class="m">مكان التوصيل</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><label class="pill"><input type="radio" name="dl" value="home" ${f.d==='home'?'checked':''}> للعنوان</label><label class="pill"><input type="radio" name="dl" value="uni" ${f.d==='uni'?'checked':''}> للجامعة (الساعة ٦ م)</label></div>
+ <textarea class="f" id="fo" rows="2" style="font:inherit;color:inherit;resize:vertical" placeholder="ملاحظات على الطلب (اختياري): مثلًا من غير بصل، أو وصف أدق للعنوان">${f.o}</textarea>
  <p class="m">الدفع كاش عند الاستلام، ورسوم التوصيل بتتدفع للمندوب عند الوصول. هنتواصل معاك على رقم موبايلك لتأكيد الطلب. هيتفتح واتساب برسالة الطلب، اضغط إرسال.</p><button class="go" onclick="send()">تأكيد الطلب · ${egp(sub())}</button>`}
- d.innerHTML=h;d.querySelectorAll('[name=dl]').forEach(e=>e.onchange=()=>{f.d=e.value;cdraw()});[['fn','n'],['fp','p'],['fa','a']].forEach(([i,k])=>{const e=d.querySelector('#'+i);if(e)e.oninput=()=>f[k]=e.value})}
-function send(){if(!isOpen()){alert('المطاعم مفتوحة من ٣ م لحد ٢ ص. جرّب في ميعاد الشغل.');return}if(!f.n.trim()||!f.p.trim()||!f.a.trim()){alert('اكتب الاسم والموبايل والعنوان لتأكيد الطلب.');return}
- const r=rest(),t=`طلب جديد من طلبات رأس سدر\nالمطعم: ${r.n}\n`+Object.values(cart.l).map(l=>`- ${l.n} × ${l.q}${l.p==null?' (السعر يتأكد)':' = '+l.p*l.q}`).join('\n')+`\nإجمالي الأكل: ${sub()} جنيه (رسوم التوصيل تُدفع عند الوصول)\nالاسم: ${f.n}\nالموبايل: ${f.p}\n${f.d==='uni'?'توصيل للجامعة الساعة ٦ م - ':''}العنوان: ${f.a}\nالدفع: كاش عند الاستلام`;
- saveOrder(r,t)}
+ d.innerHTML=h;d.querySelectorAll('[name=dl]').forEach(e=>e.onchange=()=>{f.d=e.value;cdraw()});[['fn','n'],['fp','p'],['fa','a'],['fo','o']].forEach(([i,k])=>{const e=d.querySelector('#'+i);if(e)e.oninput=()=>f[k]=e.value})}
+function send(){if(!isOpen()){alert('المطاعم مفتوحة من ١٢ الضهر لحد ٣ الفجر. جرّب في ميعاد الشغل.');return}if(!f.n.trim()||!f.p.trim()||!f.a.trim()){alert('اكتب الاسم والموبايل والعنوان لتأكيد الطلب.');return}
+ const r=rest(),t=`طلب جديد من طلبات رأس سدر\nالمطعم: ${r.n}\n`+Object.values(cart.l).map(l=>`- ${l.n} × ${l.q}${l.p==null?' (السعر يتأكد)':' = '+l.p*l.q}`).join('\n')+`\nإجمالي الأكل: ${sub()} جنيه (رسوم التوصيل تُدفع عند الوصول)\nالاسم: ${f.n}\nالموبايل: ${f.p}\n${f.d==='uni'?'توصيل للجامعة الساعة ٦ م - ':''}العنوان: ${f.a}\nالدفع: كاش عند الاستلام${f.o.trim()?'\nملاحظات: '+f.o.trim():''}`;
+ f.o='';saveOrder(r,t)}
 const OWNER='201002451140';
 async function saveOrder(r,t){window.open('https://wa.me/'+OWNER+'?text='+encodeURIComponent(t),'_blank');cart={rid:null,l:{}};bar();closeC();go('done')}
 function draw(){const a=$('#app');
- if(view==='home'){a.innerHTML=`<section class="hero"><div class="eb">طلبات رأس سدر</div><h1>اطلب أكلك <b>بسرعة</b></h1><p class="sub">نوصّل لحد باب بيتك أشهى الأكلات في رأس سدر. اختار اللي نفسك فيه واحنا هنوصّله لك.</p><p class="m">🕒 من ٣ م لـ ٢ ص · 🎓 توصيل الجامعة الساعة ٦ م</p><div class="cta"><a class="pill" href="tel:+${OWNER}">📞 اتصل بنا</a><a class="pill" href="https://wa.me/${OWNER}" target="_blank" rel="noopener">💬 واتساب</a></div></section><div class="two"><button class="big on" onclick="go('list')"><div class="e">🍽️</div><h3>المطاعم</h3><p>اطلب من أفضل المطاعم حولك</p></button>${mkCard()}</div>`}
+ if(view==='home'){a.innerHTML=`<section class="hero"><div class="eb">طلبات رأس سدر</div><h1>اطلب أكلك <b>بسرعة</b></h1><p class="sub">نوصّل لحد باب بيتك أشهى الأكلات في رأس سدر. اختار اللي نفسك فيه واحنا هنوصّله لك.</p><p class="m">🕒 من ١٢ الضهر لـ ٣ الفجر · 🎓 توصيل الجامعة الساعة ٦ م</p><div class="cta"><a class="pill" href="tel:+${OWNER}">📞 اتصل بنا</a><a class="pill" href="https://wa.me/${OWNER}" target="_blank" rel="noopener">💬 واتساب</a></div></section><div class="two"><button class="big on" onclick="go('list')"><div class="e">🍽️</div><h3>المطاعم</h3><p>اطلب من أفضل المطاعم حولك</p></button>${mkCard()}</div>`}
  else if(view==='list'){const L=R.filter(r=>!r.mk&&(r.n+r.t+r.items.map(i=>i[1]).join()).includes(q));
   a.innerHTML=`<button class="back" onclick="go('home')">→ الرئيسية</button><h2 class="sec">المطاعم</h2><div class="grid">${L.map(r=>`<button class="card" onclick="go('menu',${r.id})"><span class="i" style="background:${r.c}">${r.e}</span><span class="ci"><h3>${r.n}</h3><span class="tag">${r.t}</span><br>${st()}</span></button>`).join('')||'<p class="em">مفيش نتائج. جرّب كلمة تانية.</p>'}</div>`}
  else if(view==='menu'){const r=R.find(x=>x.id===rid);let cat='',h=`<button class="back" onclick="go('list')">→ كل المطاعم</button><h1 style="margin-top:6px">${r.e} ${r.n}</h1><p class="sub">${r.t}</p>`;
